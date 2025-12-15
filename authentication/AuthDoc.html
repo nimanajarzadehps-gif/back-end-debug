@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Authentication API Documentation</title>
+    <style>
+        body {
+            background: #f5f5f5;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+        code {
+            background: #eee;
+            padding: 3px 6px;
+            border-radius: 5px;
+        }
+        pre {
+            background: #272727;
+            color: #e1e1e1;
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+        .endpoint {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .tag {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: white;
+        }
+        .get { background: #4caf50; }
+        .post { background: #2196f3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📘 مستندات API احراز هویت</h1>
+        <p>این مستند مخصوص فرانت‌اند است تا دقیقاً بداند هر endpoint چه کاری انجام می‌دهد و JWT چگونه باید استفاده شود.</p>
+
+        <h2>🔐 نحوه احراز هویت</h2>
+        <p>
+            سیستم لاگین از <strong>JWT</strong> استفاده می‌کند و توکن‌ها داخل کوکی ذخیره می‌شوند. 
+            فرانت‌اند باید توکن را از کوکی بردارد و در تمام درخواست‌های محافظت‌شده در هدر زیر بفرستد:
+        </p>
+
+<pre><code>Authorization: Bearer &lt;access_token&gt;</code></pre>
+
+        <p>SessionAuth خاموش است، بنابراین هیچ sessionid ساخته نمی‌شود.</p>
+
+        <hr />
+
+        <h2>📌 Endpoints</h2>
+
+        <!-- CSRF -->
+        <div class="endpoint">
+            <span class="tag get">GET</span>
+            <strong>/auth/csrf/</strong>
+            <p>دریافت CSRF Token</p>
+
+<pre><code>{ "csrfToken": "&lt;token&gt;" }</code></pre>
+        </div>
+
+        <!-- Signup -->
+        <div class="endpoint">
+            <span class="tag post">POST</span>
+            <strong>/auth/signup/</strong>
+            <p>ثبت نام کاربر جدید</p>
+
+<pre><code>{
+  "email": "user@example.com",
+  "full_name": "Ali Khazaie",
+  "password": "StrongPass123"
+}</code></pre>
+
+        </div>
+
+        <!-- Activate -->
+        <div class="endpoint">
+            <span class="tag get">GET</span>
+            <strong>/auth/activate/&lt;uidb64&gt;/&lt;token&gt;/</strong>
+            <p>فعال‌سازی اکانت از طریق لینک ایمیل</p>
+        </div>
+
+        <!-- Login -->
+        <div class="endpoint">
+            <span class="tag post">POST</span>
+            <strong>/auth/login/</strong>
+            <p>ورود کاربر + ساخت کوکی JWT</p>
+
+<pre><code>{
+  "email": "user@example.com",
+  "password": "StrongPass123"
+}</code></pre>
+        </div>
+
+        <!-- Logout -->
+        <div class="endpoint">
+            <span class="tag post">POST</span>
+            <strong>/auth/logout/</strong>
+            <p>خروج و حذف کوکی‌ها</p>
+        </div>
+
+        <!-- Refresh Token -->
+        <div class="endpoint">
+            <span class="tag post">POST</span>
+            <strong>/auth/refresh-token/</strong>
+            <p>گرفتن access_token جدید</p>
+
+<pre><code>{ "message": "Token refreshed." }</code></pre>
+        </div>
+
+        <!-- Reset Password -->
+        <div class="endpoint">
+            <span class="tag post">POST</span>
+            <strong>/auth/password-reset/</strong>
+            <p>ارسال ایمیل بازیابی رمز عبور</p>
+
+<pre><code>{ "email": "user@example.com" }</code></pre>
+        </div>
+
+        <!-- Reset Password Confirm -->
+        <div class="endpoint">
+            <span class="tag post">POST</span>
+            <strong>/auth/password-reset-confirm/</strong>
+            <p>ست کردن رمز جدید با uid + token</p>
+
+<pre><code>{
+  "uidb64": "...",
+  "token": "...",
+  "new_password": "NewPass123"
+}</code></pre>
+        </div>
+
+        <hr />
+
+        <h2>🧠 نکات مهم برای فرانت‌اند</h2>
+        <ul>
+            <li>حتماً در axios یا fetch از <code>withCredentials: true</code> استفاده کنید.</li>
+            <li>تمام درخواست‌های محافظت‌شده باید هدر Authorization داشته باشند.</li>
+            <li>Refresh Token از طریق کوکی مدیریت می‌شود.</li>
+        </ul>
+
+<pre><code>axios.get("/api/profile", {
+  withCredentials: true,
+  headers: {
+    Authorization: `Bearer ${getCookie("access_token")}`
+  }
+});</code></pre>
+
+    </div>
+</body>
+</html>
